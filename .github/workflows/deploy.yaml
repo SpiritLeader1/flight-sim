@@ -1,0 +1,43 @@
+name: deploy
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # lets you run it manually from the Actions tab
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Create config.js
+        env:
+          CESIUM_TOKEN: ${{ secrets.CESIUM_TOKEN }}
+        run: |
+          if [ -z "$CESIUM_TOKEN" ]; then
+            echo "The CESIUM_TOKEN secret is missing"
+            exit 1
+          fi
+          echo "window.CESIUM_TOKEN = '$CESIUM_TOKEN';" > config.js
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: .
+
+      - id: deployment
+        uses: actions/deploy-pages@v4
