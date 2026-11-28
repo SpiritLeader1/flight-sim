@@ -45,8 +45,8 @@ A keyboard is required.
 ### 1. Get the code
 
 ```bash
-git clone https://github.com/YOUR-USERNAME/flight-sim-3d.git
-cd flight-sim-3d
+git clone https://github.com/SpiritLeader1/flight-sim.git
+cd flight-sim
 ```
 
 ### 2. Add your Cesium ion token
