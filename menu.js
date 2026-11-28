@@ -35,7 +35,7 @@ window.menu = { running: false };
           P or Esc : pause<br><br>
           <b>Take-off from the runway</b><br>
           Hold W to full throttle, keep straight with A / D,
-          then gently hold &darr; at about 60 kt.
+          then hold &darr; at about 160 kt.
         </div>
       </div>
     </div>`);
