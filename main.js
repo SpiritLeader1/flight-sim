@@ -17,26 +17,40 @@ const ctl = { pitch: 0, roll: 0, yaw: 0, throttle: 0.65, brake: false };
 const keys = {};
 let chase = true;
 
+const CG_HEIGHT = 2;
+const CG_FORWARD = 0;
+
 function position() {
   const lat = START.lat + (state.north / 6378137) / DEG2RAD;
   const lon = START.lon + (state.east / (6378137 * Math.cos(START.lat * DEG2RAD))) / DEG2RAD;
-  return Cesium.Cartesian3.fromDegrees(lon, lat, state.h + 1);
+  return Cesium.Cartesian3.fromDegrees(lon, lat, state.h + CG_HEIGHT);
 }
 const MODEL_HEADING = -90        // Model Correction
 
 const modelFix = Cesium.Quaternion.fromHeadingPitchRoll(
     Cesium.HeadingPitchRoll.fromDegrees(MODEL_HEADING, 0, 0));
 
+function attitude() {
+  return Cesium.Transforms.headingPitchRollQuaternion(
+    position(),
+    new Cesium.HeadingPitchRoll(state.psi - 90 * DEG2RAD, state.theta, state.phi));
+}
+
 function orientation() {
-    const attitude = Cesium.Transforms.headingPitchRollQuaternion(
-        position(),
-        new Cesium.HeadingPitchRoll(state.psi - 90 * DEG2RAD, state.theta, state.phi));
-  return Cesium.Quaternion.multiply(attitude, modelFix, new Cesium.Quaternion());
+  return Cesium.Quaternion.multiply(attitude(), modelFix, new Cesium.Quaternion());
+}
+
+// Places the model's origin CG_HEIGHT "below" the centre, in the aircraft's own axes
+function modelPosition() {
+  const offset = Cesium.Matrix3.multiplyByVector(
+    Cesium.Matrix3.fromQuaternion(attitude()),
+    new Cesium.Cartesian3(CG_FORWARD, 0, CG_HEIGHT), new Cesium.Cartesian3());
+  return Cesium.Cartesian3.subtract(position(), offset, new Cesium.Cartesian3());
 }
 
 // The 3D aircraft. The model's nose points east at heading 0, so subtract 90 degrees.
 const plane = viewer.entities.add({
-  position: new Cesium.CallbackPositionProperty(position, false),
+  position: new Cesium.CallbackPositionProperty(modelPosition, false),
   orientation: new Cesium.CallbackProperty(orientation, false),
   model: { uri: 'kaan.glb', minimumPixelSize: 80 },
 });
