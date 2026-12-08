@@ -1,4 +1,4 @@
-const START = { lat: 40.11454, lon: 32.98361, heading: 35.4, ground: 980 };
+const START = { lat: 40.11454, lon: 32.98361, heading: 33.4, ground: 980 };
 const DEG2RAD = Math.PI / 180;
 
 Cesium.Ion.defaultAccessToken = window.CESIUM_TOKEN;
@@ -13,7 +13,10 @@ Cesium.createOsmBuildingsAsync()                // 3D buildings
   .then((buildings) => viewer.scene.primitives.add(buildings));
 
 let state = newState();
-const ctl = { pitch: 0, roll: 0, yaw: 0, throttle: 0.65, brake: false };
+const ground = state.ground || 0;
+state = Object.assign(newState(), { h: ground, u: 0, w: 0, theta: 0 });
+
+const ctl = { pitch: 0, roll: 0, yaw: 0, throttle: 0.0, brake: false };
 const keys = {};
 let chase = true;
 
@@ -61,7 +64,7 @@ addEventListener('keydown', (e) => {
   if (e.code === 'KeyR') state = newState();
   if (e.code === 'KeyG') {     
     const ground = state.ground || 0;
-    state = Object.assign(newState(), { h: ground, ground, u: 0, w: 0, theta: 0 });
+    state = Object.assign(newState(), { h: ground, u: 0, w: 0, theta: 0 });
     ctl.throttle = 0; }
   if (e.code === 'KeyV' && !e.repeat) chase = !chase;
 }, true);

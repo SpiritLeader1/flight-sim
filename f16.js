@@ -162,7 +162,7 @@ function newState() {
   return {
     north: 0, east: 0, h: 500,
     u: V * Math.cos(alpha), v: 0, w: V * Math.sin(alpha),
-    phi: 0, theta: alpha, psi: 0,
+    phi: 0, theta: alpha, psi: 36.6 * DEG,
     p: 0, q: 0, r: 0,
     power: 9.06, de: -0.75, da: 0, dr: 0, trim: -0.75,
   };
